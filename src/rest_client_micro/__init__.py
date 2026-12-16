@@ -33,22 +33,14 @@ Or create an extended class
 ```
 """
 
-from .response import Response
+from .base_rest_api import BaseRESTAPI
 from .basic_auth import BasicAuth
+from .response import Response
 from .rest_client import RESTClient
 from .rest_object import RESTObject
-from .base_rest_api import BaseRESTAPI
 
-VERSION = (0, 3, 21)
+VERSION = (0, 4, 0)
 
-VERSION_STRING = '.'.join(map(str, VERSION))
+VERSION_STRING = ".".join(map(str, VERSION))
 
-Response
-
-BasicAuth
-
-RESTClient
-
-RESTObject
-
-BaseRESTAPI
+__all__ = ["BaseRESTAPI", "BasicAuth", "RESTClient", "RESTObject", "Response"]

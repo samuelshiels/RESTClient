@@ -1,4 +1,7 @@
-class Response():
+from typing import override
+
+
+class Response:
     endpoint: str
     error: bool
     error_text: str
@@ -6,7 +9,15 @@ class Response():
     status: int
     outbound: str
 
-    def __init__(self, endpoint, error=False, error_text='', response='', status=0, outbound='') -> None:
+    def __init__(
+        self,
+        endpoint: str,
+        error: bool = False,
+        error_text: str = "",
+        response: str = "",
+        status: int = 0,
+        outbound: str = "",
+    ) -> None:
         self.endpoint = endpoint
         self.error = error
         self.error_text = error_text
@@ -14,8 +25,12 @@ class Response():
         self.status = status
         self.outbound = outbound
 
+    @override
     def __str__(self) -> str:
         return f"Response: {self.endpoint} Status: {self.status}"
 
+    @override
     def __repr__(self) -> str:
-        return f"Response({self.endpoint}, {self.status}, {self.error}, {self.response})"
+        return (
+            f"Response({self.endpoint}, {self.status}, {self.error}, {self.response})"
+        )
