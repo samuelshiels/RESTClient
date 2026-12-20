@@ -25,7 +25,7 @@ class RESTObject(object):
         endpoint: str = "",
         params: dict[str, str] | None = None,
         headers: dict[str, str] | None = None,
-        payload: dict[str, object] | None = None,
+        payload: str | None = None,
         basic_auth: BasicAuth | None = None,
         **kwargs: object,
     ) -> None:

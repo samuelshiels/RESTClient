@@ -14,7 +14,7 @@ from .rest_object import RESTObject as RO
 
 class RESTClient:
     """
-    A lightweight wrapper around requests.Session for quick REST API testing.
+    A lightweight wrapper around requests for quick REST API testing.
     """
 
     # logging.basicConfig(
@@ -42,6 +42,9 @@ class RESTClient:
                 rest_object.basic_auth.username, rest_object.basic_auth.password
             )
         return None
+
+    def _get_response_text(self, response: requests.Response) -> str:
+        return ""
 
     def _execute_call(self, rest_object: RO, _return_outbound: bool = False) -> R:
         sleep_time = self.sleep_ms / 1000

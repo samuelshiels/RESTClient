@@ -3,7 +3,6 @@ import os
 from pathlib import Path
 from urllib.parse import urljoin
 
-import jsonpickle
 from diskcache import Cache
 
 from .basic_auth import BasicAuth as BA
@@ -19,12 +18,14 @@ class BaseRESTAPI:
 
     Defaults will keep the client doing the minimum without any caching or saving of data
 
+    Inherit BaseRESTAPI and write a function calling `run_call` with the necessary parameters
+
     ```python
     class YourAPIClient(BaseRESTAPI):
         ...
-        def your_function(self):
+        def your_function(self, value):
             endpoint = "path"
-            params = {"key":"value"}
+            params = {"key":value}
             operation = "get"
             return self.run_call(endpoint, params, operation, None)
 
@@ -66,7 +67,7 @@ class BaseRESTAPI:
         config_dir: str | None = None,
         cache_dir: str | None = None,
         cache_timeout_mins: int = 10800,
-        force_cache: bool = False,
+        bypass_cache: bool = False,
         use_cache: bool = False,
     ) -> None:
         """Initialise a BaseRESTAPI instance
@@ -86,7 +87,7 @@ class BaseRESTAPI:
             (default $XDG_HOME/.cache/<app_name>)
         :param cache_refresh_mins: Duration to store cache data
             (default 10_800 minutes)
-        :param force_cache: Bypass reading cached data event if present
+        :param bypass_cache: Bypass reading cached data event if present
             and force a rest call
             (default False)
         :param use_cache: Store and read results from cache
@@ -113,7 +114,7 @@ class BaseRESTAPI:
             self.cache = Cache(self.cache_dir)
         else:
             self.cache = None
-        self.force_cache = force_cache
+        self.force_cache = bypass_cache
         self.cache_timeout_mins = cache_timeout_mins
 
         self._build_headers()
@@ -163,6 +164,7 @@ class BaseRESTAPI:
         if self.use_cache and not self.force_cache and cache_key is not None:
             cache_result = self._get_cached_response(cache_key)
             if cache_result is not None:
+                cache_result.cached_response = True
                 return cache_result
         rc = RC()
         rc.sleep_ms = self.sleep_ms
@@ -187,6 +189,9 @@ class BaseRESTAPI:
                 return value
         return None
 
+    def bypass_cache(self, val: bool = False) -> None:
+        self.force_cache = val
+
     def clear_cache(self) -> None:
         """
         Clears all keys from the diskcache database
@@ -196,8 +201,6 @@ class BaseRESTAPI:
 
     def _set_cache(self, key: str, response: R) -> None:
         if response.error is False and isinstance(self.cache, Cache):
-            thawed: object = jsonpickle.decode(response.response)
-            if "error" not in thawed:
-                _ = self.cache.set(
-                    key=key, value=response, expire=self.cache_timeout_mins * 60
-                )
+            _ = self.cache.set(
+                key=key, value=response, expire=self.cache_timeout_mins * 60
+            )
