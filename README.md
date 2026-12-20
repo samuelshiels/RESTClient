@@ -88,10 +88,3 @@ result = rest_client.execute(config=rest_object)
 ```bash
 uv run pytest
 ```
-
-## Build
-
-```bash
-uv build --no-sources
-python -m twine upload dist/*
-```
