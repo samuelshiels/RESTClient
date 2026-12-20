@@ -134,3 +134,4 @@ _main_*.py
 *.code-workspace
 .vscode/
 cache/
+.pytest_cache/

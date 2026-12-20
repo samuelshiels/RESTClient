@@ -1,8 +1,12 @@
 # RestClientMicro
 
-Run REST calls
+A wrapper for `requests` for simple use cases where you just need to run a REST call, useful for internal testing and development.
 
-# Usage
+## Usage
+
+### Thin Rest Client
+
+The library uses a very explicit setup of a client `RESTClient` where you pass in a config object that provides all the details for a call, you only need to set the properties you need otherwise it provides basic empty defaults.
 
 ```python
 from rest_client_micro import RESTClient as rc
@@ -43,7 +47,30 @@ or
 }
 ```
 
-## Auth
+### Full REST API Client
+
+Inherit BaseRESTAPI and write a function calling `run_call` with the necessary parameters, this class provides more features, such as caching.
+
+```python
+from rest_client_micro import BaseRESTAPI
+
+class YourAPIClient(BaseRESTAPI):
+    ...
+    def your_function(self, value):
+        endpoint = "new-issue"
+        params = {"key":value}
+        operation = "get"
+        return self.run_call(endpoint, params, operation, payload="")
+
+client = YourAPIClient(app_name="My App v1.0", root_endpoint="http://example.com")
+response = client.your_function("ID01234")
+if not response.error:
+    print(response.response)
+else:
+    print(response.error_text)
+```
+
+### Auth
 
 ```python
 from rest_client_micro import RESTClient as rc, RESTObject as ro, BasicAuth as ba
@@ -56,9 +83,8 @@ rest_client = rc()
 result = rest_client.execute(config=rest_object)
 ```
 
-# Build
+## Tests
 
 ```bash
-python -m build
-python -m twine upload dist/*
+uv run pytest
 ```
