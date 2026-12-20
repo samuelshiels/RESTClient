@@ -3,7 +3,6 @@
 import logging
 import os
 import time
-from pathlib import Path
 
 import requests
 from requests.auth import AuthBase, HTTPBasicAuth
@@ -15,18 +14,12 @@ from .rest_object import RESTObject as RO
 
 class RESTClient:
     """
-    Wrapper class for requests calls
+    A lightweight wrapper around requests.Session for quick REST API testing.
     """
 
     # logging.basicConfig(
     # format='%(asctime)s | %(levelname)s | %(message)s', level=logging.DEBUG)
     __app_name = "rest_client_micro"
-    root_dir: str
-    output_file: str
-    config_dir: str = os.path.join(str(Path.home()), ".config/", __app_name)
-    cache_file: str = os.path.join(str(Path.home()), ".cache/", __app_name, "app")
-    log_dir: str = os.path.join(str(Path.home()), ".cache/", __app_name, "logs")
-    log_file: str = "log.db"
 
     cache_s: int = 600
     sleep_ms: int = 1000
@@ -50,7 +43,7 @@ class RESTClient:
             )
         return None
 
-    def _execute_call(self, rest_object: RO, return_outbound: bool = False) -> R:
+    def _execute_call(self, rest_object: RO, _return_outbound: bool = False) -> R:
         sleep_time = self.sleep_ms / 1000
         self._debug(f"Starting Sleep for {sleep_time}s {time.time()}")
         time.sleep(sleep_time)
@@ -66,11 +59,11 @@ class RESTClient:
             if rest_object.basic_auth is not None:
                 auth = self._build_auth(rest_object)
             if operation == "get":
-                self._debug(
-                    f"Running REST Call {operation} {endpoint} {params} {headers} {
-                        self._get_short_string(payload)
-                    }"
-                )
+                self._debug(f"""
+                    Running REST Call {operation} {endpoint} {params} {headers} {
+                    self._get_short_string(payload)
+                }
+                    """)
                 response = requests.get(
                     url=endpoint,
                     params=params,
@@ -168,15 +161,6 @@ class RESTClient:
                 error_text=str(e),
             )
 
-    def _read_cache(self, config: RO) -> str:
-        return ""
-
-    def _write_cache(self, config: RO, text: str) -> None:
-        pass
-
-    def _set_cache(self, config: RO) -> None:
-        pass
-
     def _overwrite_file(self, file_name: str, content: bytes | str):
         """
         Uses a filepath + filename string and content string overwrites the resulting file
@@ -209,14 +193,16 @@ class RESTClient:
         Returns:
             R: Response object, use `error` property to check if call was successful
         """
+        if isinstance(config, bool):
+            return
         self._debug("retrieve_file " + config.endpoint + " - " + file_name)
         if not file_not_old(file_name, self.cache_s):
             config.operation = "file"
             result = self._execute_call(config)
             if result.error is False:
-                self._overwrite_file(file_name, result.response)
+                _ = self._overwrite_file(file_name, result.response)
 
-    def execute(self, config: RO | bool = False, return_outbound=False) -> R:
+    def execute(self, config: RO | bool = False, return_outbound: bool = False) -> R:
         """Runs a rest call with the provided RestObject
 
         Args:
@@ -228,9 +214,9 @@ class RESTClient:
         Returns:
             R: Response object, use `error` property to check if call was successful
         """
-        if not config:
+        if isinstance(config, bool):
             return R(
                 endpoint="", error=True, error_text="RESTObject config not provided"
             )
 
-        return self._execute_call(config, return_outbound=return_outbound)
+        return self._execute_call(config, _return_outbound=return_outbound)

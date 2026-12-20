@@ -1,8 +1,10 @@
 # RestClientMicro
 
-Run REST calls
+A wrapper for `requests` for simple use cases where you just need to run a REST call, useful for internal testing and development.
 
-# Usage
+## Usage
+
+The library uses a very explicit setup of a client `RESTClient` where you pass in a config object that provides all the details for a call, you only need to set the properties you need otherwise it provides basic empty defaults.
 
 ```python
 from rest_client_micro import RESTClient as rc
@@ -43,7 +45,7 @@ or
 }
 ```
 
-## Auth
+### Auth
 
 ```python
 from rest_client_micro import RESTClient as rc, RESTObject as ro, BasicAuth as ba
@@ -56,9 +58,9 @@ rest_client = rc()
 result = rest_client.execute(config=rest_object)
 ```
 
-# Build
+## Build
 
 ```bash
-python -m build
+uv build
 python -m twine upload dist/*
 ```
