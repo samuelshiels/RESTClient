@@ -1,6 +1,6 @@
 [project]
 name = "rest_client_micro"
-version = "0.4.0"
+version = "0.4.1"
 authors = [{ name = "Samuel Shiels" }]
 description = "A micro rest client"
 readme = "README.md"

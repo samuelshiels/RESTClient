@@ -1,6 +1,7 @@
 # import logging
 import os
 from pathlib import Path
+from typing import Any, Callable
 from urllib.parse import urljoin
 
 from diskcache import Cache
@@ -53,6 +54,7 @@ class BaseRESTAPI:
     force_cache: bool
     cache_timeout_mins: int
     cache: Cache | None
+    cache_denylist: list[Callable[[Any], bool]]
 
     # logging.basicConfig(
     #     format='%(asctime)s | %(levelname)s | %(message)s', level=logging.DEBUG)
@@ -109,6 +111,7 @@ class BaseRESTAPI:
         self.cache_dir = cache_dir or os.path.join(
             str(Path.home()), ".cache/", self.app_name
         )
+        self.cache_denylist = []
         self.use_cache = use_cache
         if use_cache:
             self.cache = Cache(self.cache_dir)
@@ -118,6 +121,12 @@ class BaseRESTAPI:
         self.cache_timeout_mins = cache_timeout_mins
 
         self._build_headers()
+
+    def add_cache_deny(self, func: Callable[[Any], bool]):
+        self.cache_denylist.append(func)
+
+    def _check_valid_for_cache(self, response: R) -> bool:
+        return all(func(response) for func in self.cache_denylist)
 
     def _build_headers(self) -> None:
         headers: dict[str, str] = {}
@@ -201,6 +210,7 @@ class BaseRESTAPI:
 
     def _set_cache(self, key: str, response: R) -> None:
         if response.error is False and isinstance(self.cache, Cache):
-            _ = self.cache.set(
-                key=key, value=response, expire=self.cache_timeout_mins * 60
-            )
+            if self._check_valid_for_cache(response):
+                _ = self.cache.set(
+                    key=key, value=response, expire=self.cache_timeout_mins * 60
+                )
